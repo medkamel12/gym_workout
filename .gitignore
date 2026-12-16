@@ -1,0 +1,4 @@
+workout-*.json
+gym-*.json
+.vercel/
+.env*
