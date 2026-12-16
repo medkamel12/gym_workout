@@ -4,11 +4,11 @@
 const P={
 0:{n:'Off',off:1},
 1:{n:'Upper A · strength',ex:[['Bench press',3,'4–6'],['Lat pulldown',3,'6–8'],['Seated overhead press (back support)',3,'6–8'],['Reverse pec deck',2,'12–15'],['Rope pushdown',2,'10–15'],['Cable curl',2,'10–15']]},
-2:{n:'Lower A · strength',ex:[['Belt squat',3,'5–8'],['Seated leg curl',3,'8–10'],['Leg extension',2,'10–15'],['Seated calf raise',3,'10–15']]},
+2:{n:'Lower A · strength',ex:[['Barbell back squat',3,'5–8'],['Seated leg curl',3,'8–10'],['Leg extension',2,'10–15'],['Seated calf raise',3,'10–15']]},
 3:{n:'Upper B · hypertrophy',ex:[['Incline DB press',3,'8–12'],['Chest-supported machine row',3,'8–12'],['Cable lateral raise',3,'12–20'],['Reverse pec deck',2,'12–20'],['Rope pushdown',2,'10–15'],['Cable curl',2,'10–15']]},
-4:{n:'Lower B · posterior chain',ex:[['Machine glute drive',3,'8–12'],['Lying leg curl',3,'10–15'],['Supported split squat',2,'8–12/leg'],['Seated calf raise',3,'12–15']]},
+4:{n:'Lower B · posterior chain',ex:[['Bulgarian split squat',3,'8–12/leg'],['Lying leg curl',3,'10–15'],['Cable glute kickback',2,'12–15/leg'],['Seated calf raise',3,'12–15']]},
 5:{n:'Upper C · mixed',ex:[['Bench press',3,'6–8'],['Chest-supported machine row',3,'6–10'],['Lat pulldown',2,'10–12'],['Pec deck',2,'10–15'],['Cable lateral raise',3,'12–20'],['Preacher curl',2,'10–12'],['Rope pushdown',2,'10–15']]},
-6:{n:'Lower C · moderate',ex:[['Belt squat',2,'10–12'],['Seated leg curl',3,'10–15'],['Leg extension',2,'12–15'],['Hip abduction machine',2,'12–20'],['Seated calf raise',3,'12–20']]}
+6:{n:'Lower C · moderate',ex:[['Barbell back squat',2,'10–12'],['Seated leg curl',3,'10–15'],['Leg extension',2,'12–15'],['Hip abduction machine',2,'12–20'],['Seated calf raise',3,'12–20']]}
 };
 for(let i=1;i<=6;i++)P[i].c=i===6?['Easy ride','25–30 min',28]:['Easy ride','15–20 min',15];
 P[1].a=P[3].a=P[5].a='Dead bug + side plank · optional 5 min';
@@ -35,7 +35,7 @@ function lastSets(name,k){
 }
 
 // ---------- Views ----------
-const actions='<button class="primary" data-a="day">Export workout · JSON</button><div class="row"><button data-a="imp">Import log</button><button data-a="print">Print / PDF</button></div><small>Saved in this browser when available. Export after training to keep a separate copy.</small>';
+const actions='<button class="primary" data-a="day">Export workout · JSON</button><div class="row"><button data-a="imp">Import log</button></div><small>Saved in this browser when available. Export after training to keep a separate copy.</small>';
 function count(l,e){return Math.max(l.sets[e[0]]?.length||0,l.counts?.[e[0]]??(S.deload?Math.ceil(e[1]*.6):e[1]))}
 function daily(k){return {logs:{[k]:S.logs[k]||{sets:{},c:{}}},body:S.body.filter(b=>b.d===k)}}
 function merge(d){
@@ -120,7 +120,7 @@ function viewPlan(){
   let o=`<h2>Weekly plan</h2><small>Strength + hypertrophy · optional cardio after lifting</small>`;
   DAYS.forEach(d=>{const p=P[d];o+=`<div class="card"><div class="eh"><b>${DN[d]} · ${p.n}</b></div>`+(p.off?'<small>Fully off</small>':`<small>${p.ex.map(e=>`${e[0]} ${e[1]}×${e[2]}`).join(' · ')}</small><br><small>Cycling: ${p.c[0]}, ${p.c[1]}${p.a?' · Abs: '+p.a:''}</small>`)+`</div>`});
   o+=`<button class="card tog${S.deload?' on':''}" data-a="deload"><span><b>Deload week</b><br><small>Optional · lifting sets −40%, cycling 10 min easy</small></span><i>${S.deload?'On':'Off'}</i></button>
-  <h3>How to progress</h3><div class="card">Warm up with light sets. Leave 2–3 good reps in reserve. Rest 2–3 minutes on main lifts and 1–2 minutes on accessories. When every work set reaches the top of its range comfortably, add the smallest increment next time for that rep range. Record dumbbells per hand and split squats per leg.<p>Skip any movement that hurts or worsens symptoms. If there is no belt squat, use a supported sit-to-stand if comfortable. Rows are optional on Wed and Fri. Substitute a pulldown if needed. Keep rides conversational and skip them if uncomfortable.</p></div>
+  <h3>How to progress</h3><div class="card">Warm up with light sets. Leave 2–3 good reps in reserve. Rest 2–3 minutes on main lifts and 1–2 minutes on accessories. When every work set reaches the top of its range comfortably, add the smallest increment next time for that rep range. Record dumbbells per hand and split squats per leg.<p>Skip any movement that hurts or worsens symptoms. Start with light, comfortable squats. Use a lighter load on Saturday. Rows are optional on Wed and Fri. Substitute a pulldown if needed. Keep rides conversational and skip them if uncomfortable.</p></div>
   <h3>Backup</h3><div class="card"><small>Data lives only in this browser. Export a copy now and then.</small><div class="row" style="margin-top:8px"><button data-a="exp">Export JSON</button><button data-a="imp">Import JSON</button></div>
   <button class="ghost" data-a="wipe" style="color:var(--wr)">Erase all data</button></div>`;
   return o;
@@ -145,7 +145,7 @@ document.addEventListener('click',async ev=>{
   const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;keepAwake();
   const k=ymd(cur),p=P[cur.getDay()];
   if(a==='open'){cur=new Date(t.dataset.date+'T12:00:00');document.querySelector('[data-t=today]').click();return}
-  if(a==='print')return window.print();
+
   if(a==='plus'||a==='minus'){
     let e=p.ex[+t.dataset.e],l=lg(k),n=count(l,e),arr=l.sets[e[0]]||[];
     if(a==='minus'){if(n<=1||arr[n-1]&&!confirm('Remove the last set?'))return;arr.splice(n-1);n--}else n=Math.min(50,n+1);
