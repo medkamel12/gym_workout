@@ -3,15 +3,15 @@
 // ex: [name, sets, reps]; c: [label, range text, default minutes]; a: abs description
 const P={
 0:{n:'Off',off:1},
-1:{n:'Upper A · strength',ex:[['Bench press',3,'4–6'],['Lat pulldown',3,'6–8'],['Seated overhead press (back support)',3,'6–8'],['Reverse pec deck',2,'12–15'],['Rope pushdown',2,'10–15'],['Cable curl',2,'10–15']]},
-2:{n:'Lower A · strength',ex:[['Barbell back squat',3,'5–8'],['Seated leg curl',3,'8–10'],['Leg extension',2,'10–15'],['Seated calf raise',3,'10–15']]},
-3:{n:'Upper B · hypertrophy',ex:[['Incline DB press',3,'8–12'],['Chest-supported machine row',3,'8–12'],['Cable lateral raise',3,'12–20'],['Reverse pec deck',2,'12–20'],['Rope pushdown',2,'10–15'],['Cable curl',2,'10–15']]},
+1:{n:'Upper A · strength',ex:[['Bench press',3,'4–6'],['Lat pulldown',3,'6–8'],['Seated overhead press (back support)',3,'6–8'],['Cable lateral raise',2,'12-20'],['Reverse pec deck',2,'12–15'],['Rope pushdown',2,'10–15'],['Cable curl',2,'10–15']]},
+2:{n:'Lower A · strength',ex:[['Barbell back squat',3,'5-7'],['Seated leg curl',3,'8–10'],['Leg extension',2,'10–15'],['Seated calf raise',3,'10–15']]},
+3:{n:'Upper B · hypertrophy',ex:[['Incline DB press',3,'8–12'],['Chest-supported machine row',3,'8–12'],['Cable lateral raise',3,'12–20'],['Reverse pec deck',2,'12–20'],['Overhead cable triceps extension',2,'10–15'],['DB hammer curl',2,'10–15']]},
 4:{n:'Lower B · posterior chain',ex:[['Bulgarian split squat',3,'8–12/leg'],['Lying leg curl',3,'10–15'],['Cable glute kickback',2,'12–15/leg'],['Seated calf raise',3,'12–15']]},
-5:{n:'Upper C · mixed',ex:[['Bench press',3,'6–8'],['Chest-supported machine row',3,'6–10'],['Lat pulldown',2,'10–12'],['Pec deck',2,'10–15'],['Cable lateral raise',3,'12–20'],['Preacher curl',2,'10–12'],['Rope pushdown',2,'10–15']]},
-6:{n:'Lower C · moderate',ex:[['Barbell back squat',2,'10–12'],['Seated leg curl',3,'10–15'],['Leg extension',2,'12–15'],['Hip abduction machine',2,'12–20'],['Seated calf raise',3,'12–20']]}
+5:{n:'Upper C · mixed',ex:[['Bench press',3,'6–8'],['Chest-supported machine row',3,'6–10'],['Lat pulldown',3,'10–12'],['Pec deck',2,'10–15'],['Cable lateral raise',3,'12–20'],['Preacher curl',2,'10–12'],['Rope pushdown',2,'10–15']]},
+6:{n:'Lower C · moderate',ex:[['Barbell back squat',2,'8-10'],['Seated leg curl',3,'10–15'],['Leg extension',2,'12–15'],['Hip abduction machine',2,'12–20'],['Seated calf raise',3,'12–20']]}
 };
 for(let i=1;i<=6;i++)P[i].c=i===6?['Easy ride','25–30 min',28]:['Easy ride','15–20 min',15];
-P[1].a=P[3].a=P[5].a='Dead bug + side plank · optional 5 min';
+P[1].a=P[5].a='Dead bug 2 x 6-10/side + side plank 2 x 15-30 s/side if comfortable';
 
 const DAYS=[1,2,3,4,5,6,0];
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -29,7 +29,7 @@ const e1=s=>s.w>0&&s.r>0?s.w*(1+s.r/30):0;
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 
 function lastSets(name,k){
-  const ks=Object.keys(S.logs).filter(x=>x<k).sort().reverse();
+  const ks=Object.keys(S.logs).filter(x=>x<k && new Date(x+'T12:00:00').getDay()===new Date(k+'T12:00:00').getDay()).sort().reverse();
   for(const x of ks){const a=(S.logs[x].sets[name]||[]).filter(s=>s&&s.d&&s.r);if(a.length)return a}
   return [];
 }
@@ -69,9 +69,15 @@ function viewToday(){
   if(k!==ymd(new Date()))o+=`<button class="ghost" data-a="now">Jump to today</button>`;
   if(p.off){o+=`<div class="card center"><h2>Rest day</h2><p class="mu">Sunday is fully off. Sleep, eat, walk.</p></div>`;return o+extras(L)+actions}
   o+=`<div class="chips"><small>Rest</small>${[60,90,120,180].map(s=>`<button data-a="rest" data-s="${s}" class="${S.rest===s?'on':''}">${s}s</button>`).join('')}</div>`;
+  o+='<small>Keep 2 good reps in reserve. Rest 2-3 min for compound lifts and 1-2 min for isolation work. Skip painful movements.</small>';
   p.ex.forEach((e,ei)=>{
     const n=count(L,e),last=lastSets(e[0],k),sv=L.sets[e[0]]||[];
-    o+=`<div class="card"><div class="eh"><b>${e[0]}</b><span>${n} × ${e[2]}</span></div><div class="last">${last.length?'Last: '+last.map(s=>(s.w||'–')+'×'+(s.r||'–')).join(' · '):'No history yet'}</div>`;
+    o+=`<div class="card"><div class="eh"><b>${e[0]}</b><span>${n} × ${e[2]}</span></div><div class="last">${last.length?'Last on this weekday: '+last.map(s=>(s.w||'–')+'×'+(s.r||'–')).join(' · '):'First session on this weekday'}</div>`;
+    if(last.length && !S.deload){
+      const top=Number(e[2].split('/')[0].split(/[^0-9]+/).pop());
+      const ready=last.length>=e[1] && last.every(set=>set.r>=top);
+      o+='<small>'+(ready?'If form was solid and you had 2 reps left, try the smallest weight increase.':'Keep the load manageable. Aim for one more total rep within the range when comfortable.')+'</small>';
+    }
     o+=`<small class="sr"><span>#</span><span>kg</span><span>Reps</span><span>Done</span></small>`;for(let i=0;i<n;i++){
       const s=sv[i]||{},l=last[i]||last[last.length-1]||{};
       o+=`<div class="sr" data-e="${ei}" data-i="${i}"><span>${i+1}</span><input inputmode="decimal" data-f="w" placeholder="${l.w||'kg'}" value="${s.w??''}"><input inputmode="numeric" data-f="r" placeholder="${l.r||parseInt(e[2])}" value="${s.r??''}"><button class="ck${s.d?' on':''}" data-a="ck" aria-label="Set done">✓</button></div>`;
@@ -79,13 +85,13 @@ function viewToday(){
     o+=`<button class="ghost sm" data-a="fill" data-e="${ei}">Copy previous sets</button><div class="row"><button data-a="minus" data-e="${ei}">− Set</button><button data-a="plus" data-e="${ei}">+ Set</button></div></div>`;
   });
   const c=L.c||{},cm=S.deload?10:p.c[2];
-  o+=`<div class="card"><div class="eh"><b>${S.deload?'Easy ride (deload)':p.c[0]}</b><span>${S.deload?'10 min':p.c[1]}</span></div><small>After lifting and abs. ${p.c[3]?'Only hard cardio of the week.':'Conversational pace.'}</small>
+  o+=`<div class="card"><div class="eh"><b>${S.deload?'Easy ride (deload)':p.c[0]}</b><span>${S.deload?'10 min':p.c[1]}</span></div><small>Optional after lifting. ${p.c[3]?'Only hard cardio of the week.':'Conversational pace.'}</small>
   <div class="row" style="margin-top:8px"><input inputmode="numeric" data-k="cm" placeholder="min (${cm})" value="${c.m??''}"><button data-a="${p.c[3]&&!S.deload?'iv':'ct'}" data-m="${cm}">Start timer</button><button class="ck${c.d?' on':''}" data-a="cd" style="flex:0 0 52px">✓</button></div></div>`;
   if(p.a)o+=`<button class="card tog${L.abs?' on':''}" data-a="abs"><span><b>Abs finisher</b><br><small>${p.a}</small></span><i>${L.abs?'Done':'Tap'}</i></button>`;
   return o+extras(L)+actions;
 }
 function extras(L){
-  return `<div class="card"><b>Daily</b><div class="row" style="margin-top:8px"><input inputmode="numeric" data-k="steps" placeholder="Steps (8–10k)" value="${L.steps??''}"><input inputmode="numeric" data-k="kcal" placeholder="kcal" value="${L.kcal??''}"><input inputmode="numeric" data-k="prot" placeholder="Protein g" value="${L.prot??''}"></div>
+  return `<div class="card"><b>Daily</b><div class="row" style="margin-top:8px"><input inputmode="numeric" data-k="steps" placeholder="Steps" value="${L.steps??''}"><input inputmode="numeric" data-k="kcal" placeholder="kcal" value="${L.kcal??''}"><input inputmode="numeric" data-k="prot" placeholder="Protein g" value="${L.prot??''}"></div>
   <textarea data-k="note" placeholder="Notes: energy, sleep, lower back…" style="margin-top:8px">${(L.note||'').replace(/</g,'&lt;')}</textarea></div>`;
 }
 
@@ -118,9 +124,10 @@ function viewProg(){
 
 function viewPlan(){
   let o=`<h2>Weekly plan</h2><small>Strength + hypertrophy · optional cardio after lifting</small>`;
-  DAYS.forEach(d=>{const p=P[d];o+=`<div class="card"><div class="eh"><b>${DN[d]} · ${p.n}</b></div>`+(p.off?'<small>Fully off</small>':`<small>${p.ex.map(e=>`${e[0]} ${e[1]}×${e[2]}`).join(' · ')}</small><br><small>Cycling: ${p.c[0]}, ${p.c[1]}${p.a?' · Abs: '+p.a:''}</small>`)+`</div>`});
+  DAYS.forEach(d=>{const p=P[d];o+=`<div class="card"><div class="eh"><b>${DN[d]} · ${p.n}</b></div>`+(p.off?'<small>Fully off</small>':`<small>${p.ex.map(e=>`${e[0]} ${e[1]}×${e[2]}`).join(' · ')}</small><br><small>Optional cycling: ${p.c[0]}, ${p.c[1]}${p.a?' · Abs: '+p.a:''}</small>`)+`</div>`});
   o+=`<button class="card tog${S.deload?' on':''}" data-a="deload"><span><b>Deload week</b><br><small>Optional · lifting sets −40%, cycling 10 min easy</small></span><i>${S.deload?'On':'Off'}</i></button>
-  <h3>How to progress</h3><div class="card">Warm up with light sets. Leave 2–3 good reps in reserve. Rest 2–3 minutes on main lifts and 1–2 minutes on accessories. When every work set reaches the top of its range comfortably, add the smallest increment next time for that rep range. Record dumbbells per hand and split squats per leg.<p>Skip any movement that hurts or worsens symptoms. Start with light, comfortable squats. Use a lighter load on Saturday. Rows are optional on Wed and Fri. Substitute a pulldown if needed. Keep rides conversational and skip them if uncomfortable.</p></div>
+  <h3>How to progress</h3><div class="card">Warm up with light sets. Leave 2–3 good reps in reserve. Rest 2–3 minutes on main lifts and 1–2 minutes on accessories. When every work set reaches the top of its range comfortably, add the smallest increment next time for that rep range. Record dumbbells per hand and split squats per leg.<p>Skip any movement that hurts or worsens symptoms. Start with light, comfortable squats. Use a lighter load on Saturday. Skip supported rows if uncomfortable. If fatigue builds and performance falls across sessions, take an extra rest day or an easier week. No need to make up missed sets. Keep rides conversational and skip them if uncomfortable.</p></div>
+  <h3>Home meals</h3><div class="card"><b>Keep it simple</b><p>Include protein at each meal. A rough daily target for healthy adults lifting weights is 1.6 g per kg of body weight. Food entries are optional.</p>Try eggs and yogurt at breakfast, couscous with chicken and vegetables at lunch, and lentils or chickpeas with sardines at dinner. Rotate fruit, vegetables and legumes through the week.</div>
   <h3>Backup</h3><div class="card"><small>Data lives only in this browser. Export a copy now and then.</small><div class="row" style="margin-top:8px"><button data-a="exp">Export JSON</button><button data-a="imp">Import JSON</button></div>
   <button class="ghost" data-a="wipe" style="color:var(--wr)">Erase all data</button></div>`;
   return o;
