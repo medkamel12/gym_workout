@@ -20,7 +20,7 @@ const P={
   ["Bayesian Cable Curl", 3, "8–12", "Biceps in a lengthened position", "", "0–2"],
   ["Dumbbell Hammer Curl", 2, "8–12", "Brachialis and brachioradialis", "", "0–2"],
 ]},
-4:{n:'Chest + Back',focus:'Hypertrophy, upper chest, back width and thickness.',minutes:'65–80',ex:[
+5:{n:'Chest + Back',focus:'Hypertrophy, upper chest, back width and thickness.',minutes:'65–80',ex:[
   ["Incline Machine Press", 3, "8–12", "Upper chest", "", "1–3"],
   ["Assisted Pull-Ups", 3, "6–10", "Lats and vertical pulling strength", "Progress by reducing assistance.", "1–3"],
   ["Machine Low Chest Press", 2, "8–12", "Lower chest emphasis", "", "1–3"],
@@ -28,7 +28,7 @@ const P={
   ["Straight-Arm Cable Pullover", 2, "12–15", "Lat isolation", "", "0–2"],
   ["Dumbbell Lateral Raise", 2, "12–20", "Lateral deltoids", "", "0–2"],
 ]},
-5:{n:'Legs + Abs',focus:'Lower-body strength, hypertrophy and core.',minutes:'75–90',ex:[
+4:{n:'Legs + Abs',focus:'Lower-body strength, hypertrophy and core.',minutes:'75–90',ex:[
   ["Barbell Back Squat", 4, "6–10", "Quadriceps and glutes", "", "2–3"],
   ["Seated Leg Curl", 4, "8–12", "Hamstrings", "", "0–2"],
   ["Leg Extension", 3, "10–15", "Quadriceps", "", "0–2"],
