@@ -3,7 +3,7 @@ const PROGRAM='v-taper-26';
 const P={
 0:{n:'Recovery',off:1,focus:'Full recovery day. Gym closed.'},
 3:{n:'Recovery',off:1,focus:'Full recovery day. Optional walking and light mobility.'},
-1:{n:'Push',focus:'Upper chest, pressing strength and shoulder width.',minutes:'65–75',ex:[
+2:{n:'Push',focus:'Upper chest, pressing strength and shoulder width.',minutes:'65–75',ex:[
   ["Incline Dumbbell Press", 3, "6–10", "Upper chest", "Use a 20–30° bench incline.", "1–3"],
   ["Barbell Bench Press", 3, "6–10", "Chest", "", "1–3"],
   ["Cable Chest Fly", 2, "10–15", "Chest isolation", "", "0–2"],
@@ -11,7 +11,7 @@ const P={
   ["Overhead Triceps Extension (Panatta Pulley)", 3, "8–12", "Triceps, long-head emphasis", "", "0–2"],
   ["Straight-Bar Triceps Pushdown", 2, "10–15", "Triceps", "", "0–2"],
 ]},
-2:{n:'Pull + Deadlift',focus:'Back width, thickness, posterior chain and biceps.',minutes:'75–90',ex:[
+1:{n:'Pull + Deadlift',focus:'Back width, thickness, posterior chain and biceps.',minutes:'75–90',ex:[
   ["Conventional Deadlift", 2, "3–5", "Posterior chain, spinal erectors and traps", "Maintain 2–3 RIR. Avoid failure.", "2–3"],
   ["Lat Pulldown 2.0", 3, "6–10", "Lats", "", "1–3"],
   ["Narrow-Grip Seated Cable Row", 3, "8–12", "Lats and middle back", "Keep elbows tucked and pull toward the waist.", "1–3"],
