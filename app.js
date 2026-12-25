@@ -21,12 +21,12 @@ const P={
   ["Dumbbell Hammer Curl", 2, "8–12", "Brachialis and brachioradialis", "", "0–2"],
 ]},
 5:{n:'Chest + Back',focus:'Hypertrophy, upper chest, back width and thickness.',minutes:'65–80',ex:[
-  ["Incline Machine Press", 3, "8–12", "Upper chest", "", "1–3"],
+  ["Incline Dumbbell Press", 3, "8–12", "Upper chest", "Use a 20–30° bench incline.", "1–3"],
   ["Assisted Pull-Ups", 3, "6–10", "Lats and vertical pulling strength", "Progress by reducing assistance.", "1–3"],
   ["Machine Low Chest Press", 2, "8–12", "Lower chest emphasis", "", "1–3"],
   ["Wide-Grip Chest-Supported Row", 3, "8–12", "Upper back, rhomboids and middle traps", "Keep elbows approximately 60–75° from the torso. Alternative: Wide-grip seated cable row.", "1–3"],
+  ["Single-Arm Seated Cable Lat Pulldown", 2, "10–15/side", "Lats", "Sit on a bench facing the high pulley. Reach overhead, then pull your elbow toward your hip without twisting.", "1–2"],
   ["Straight-Arm Cable Pullover", 2, "12–15", "Lat isolation", "", "0–2"],
-  ["Dumbbell Lateral Raise", 2, "12–20", "Lateral deltoids", "", "0–2"],
 ]},
 4:{n:'Legs + Abs',focus:'Lower-body strength, hypertrophy and core.',minutes:'75–90',ex:[
   ["Barbell Back Squat", 4, "6–10", "Quadriceps and glutes", "", "2–3"],
